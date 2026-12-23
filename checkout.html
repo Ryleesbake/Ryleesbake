@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reserve your spot | Rylee's Bake</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f1eb">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Rylee's Bake, home">
+        <img src="assets/img/logo-192.png" width="58" height="58" alt="">
+        <span>Rylee's Bake</span>
+      </a>
+      <a class="btn btn--ghost btn--small" href="./#classes">All dates</a>
+    </div>
+  </header>
+
+  <main id="main" class="pay">
+    <p class="test-note" id="test-note" hidden>Test mode. No real cards are charged.</p>
+    <p class="eyebrow" id="pay-name">Reserve your spot</p>
+    <h1 id="pay-title">Loading your class…</h1>
+    <p class="lede" id="pay-date"></p>
+
+    <form id="pay-form" novalidate hidden>
+      <div class="pay-row">
+        <label for="seats">Seats</label>
+        <select id="seats" name="seats"></select>
+      </div>
+      <fieldset>
+        <legend>Your details</legend>
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" maxlength="80" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+        <label for="phone">Mobile number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required aria-describedby="phone-help">
+        <p class="pay-help" id="phone-help">Rylee texts before class to confirm and share directions.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Payment</legend>
+        <details id="gift">
+          <summary>Have a gift card?</summary>
+          <div id="gift-field"></div>
+          <button type="button" class="btn btn--ghost btn--small" id="gift-apply">Apply gift card</button>
+        </details>
+        <p class="pay-help" id="gift-status" role="status"></p>
+        <div id="card-area">
+          <div id="card-field"></div>
+        </div>
+      </fieldset>
+      <dl class="pay-total">
+        <div id="gift-line" hidden><dt>Gift card</dt><dd id="gift-amount"></dd></div>
+        <div><dt>Total due today</dt><dd id="due"></dd></div>
+      </dl>
+      <p class="pay-error" id="pay-error" role="alert" hidden></p>
+      <button class="btn btn--block" id="pay-button" type="submit">Pay</button>
+      <p class="pay-help">Classes are non-refundable. If you can't make it, email <a href="mailto:ryleesbake@gmail.com">ryleesbake@gmail.com</a> as soon as possible. Payments are processed securely by Square.</p>
+    </form>
+    <div id="pay-closed" class="empty-state" hidden>
+      <p id="pay-closed-text"></p>
+      <p><a class="btn" href="./#classes">See other dates</a></p>
+    </div>
+    <noscript><p>Please turn on JavaScript to book, or email ryleesbake@gmail.com.</p></noscript>
+  </main>
+
+  <script src="assets/js/classes.js"></script>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>

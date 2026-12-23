@@ -1,0 +1,26 @@
+# Checkout server
+
+Takes Square payments for `checkout.html` and keeps the seat count for each class. Runs on Cloudflare Workers. Dates, prices and capacity come from `assets/js/classes.js`, so a push to `main` updates the site and the server together.
+
+## Set up
+
+1. Cloudflare > Workers & Pages > Create > import this repository. Name it `ryleesbake-checkout` and set the root directory to `worker`.
+2. In the Worker, go to Settings > Variables and Secrets and add a **Secret** named `SQUARE_ACCESS_TOKEN` (the sandbox token first). Never put it in this repository, which is public.
+3. In `wrangler.toml`, fill in `SQUARE_APPLICATION_ID` and `SQUARE_LOCATION_ID` (sandbox values first).
+4. In `classes.js`, set `RB_CHECKOUT.api` to the Worker's address, with no slash at the end.
+5. Test at `checkout.html?class=<date>` with a Square sandbox test card. "Reserve" buttons still go to Square at this point.
+
+## Go live
+
+1. Set `alreadySold` on each date in `classes.js` to the seats already sold through the old Square links.
+2. Change `SQUARE_ENV` to `production`, along with the application ID, location ID and access token.
+3. Set `RB_CHECKOUT.live` to `true` and push.
+4. Turn off the old Square links, since the seat count can't see sales made there.
+5. Make one real booking and refund it in Square.
+
+To undo, set `live` back to `false` and turn the Square links back on.
+
+## Good to know
+
+- Refunding in Square doesn't reopen the seat. Lower `alreadySold` by one for that date (it can go below 0).
+- If a payment result is unclear, the seat is kept and the log says `CHECK THIS BOOKING IN SQUARE`.

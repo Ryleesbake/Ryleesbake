@@ -1,0 +1,21 @@
+name = "ryleesbake-checkout"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+# Public settings. Secrets never go in this file: this repository is public.
+# Add SQUARE_ACCESS_TOKEN in Cloudflare as an encrypted Secret.
+[vars]
+SQUARE_ENV = "sandbox"          # "sandbox" = test mode, "production" = real cards
+SQUARE_APPLICATION_ID = ""      # Square Developer Console > Credentials
+SQUARE_LOCATION_ID = ""         # Square Developer Console > Locations
+ALLOWED_ORIGINS = "https://ryleesbake.com,https://www.ryleesbake.com"
+
+# Keeps the seat count for each class.
+[[durable_objects.bindings]]
+name = "SEATS"
+class_name = "SeatBook"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SeatBook"]

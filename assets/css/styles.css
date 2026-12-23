@@ -372,3 +372,34 @@ p { margin: 0; text-wrap: pretty; }
 .after-card__links { display: flex; flex-direction: column; gap: 10px; }
 .after-card .btn { text-align: center; }
 .help-box { margin-top: 40px; padding: 26px; border-radius: var(--radius); background: var(--rose); color: #4a3a32; }
+
+/* Checkout page ---------------------------------------------------------- */
+.pay { max-width: 620px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) var(--gutter) 80px; }
+.pay h1 { font-size: clamp(36px, 6vw, 52px); }
+.pay > .lede { margin: 14px 0 32px; }
+.pay form { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 34px); display: grid; gap: 26px; }
+.pay [hidden] { display: none; }
+.pay fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pay legend { font-family: var(--serif); font-size: 26px; font-weight: 600; padding: 0; }
+.pay label { display: block; font-weight: 700; font-size: 15px; margin: 14px 0 6px; }
+.pay input, .pay select { width: 100%; min-height: 48px; padding: 10px 14px; font: 400 16px/1.3 var(--sans); color: var(--ink); background: #fff; border: 1px solid #a08d80; border-radius: 10px; }
+.pay-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pay-row label { margin: 0; }
+.pay-row select { width: 96px; }
+.pay details { margin: 12px 0; }
+.pay summary { cursor: pointer; color: var(--clay); font-weight: 700; padding: 6px 0; }
+.pay details .btn { margin-bottom: 10px; }
+#card-area, #gift-field { margin-top: 12px; }
+.pay-help { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.pay-help:empty { display: none; }
+.pay-total { margin: 0; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+.pay-total div { display: flex; justify-content: space-between; }
+.pay-total dd { margin: 0; font-weight: 700; }
+.pay-error { background: #fbe9e4; color: #8a2412; border-radius: 10px; padding: 12px 14px; }
+.pay .btn:disabled { opacity: .6; cursor: default; }
+.test-note { background: #fff3cd; color: #5c4700; border-radius: 10px; padding: 10px 14px; margin-bottom: 24px; font-weight: 700; }
+
+/* Gift card strip -------------------------------------------------------- */
+.gift-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: 32px; padding: 24px 28px; border-radius: var(--radius); background: var(--rose); color: #4a3a32; }
+.gift-strip[hidden] { display: none; }
+.gift-strip h3 { color: var(--ink); margin-bottom: 4px; }

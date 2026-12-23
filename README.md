@@ -10,6 +10,7 @@ A fast, dependency-free static site: plain HTML, CSS and JavaScript, self-hosted
 | --- | --- |
 | `index.html` | Home page: upcoming dates, Sourdough 101 & 201, starter kit, about, private classes, FAQ |
 | `booked.html` | Confirmation page Square sends customers to after paying. Shows the date, address, what to bring, and calendar and directions buttons. Hidden from search engines. |
+| `checkout.html` | Our own checkout page. Off until `RB_CHECKOUT.live` is `true` in `classes.js`. Setup steps are in `worker/README.md`. |
 | `404.html` | Not-found page |
 
 ## Updating class dates

@@ -54,6 +54,11 @@
     .filter(function (c) { return c.checkout && at(c.id, c.end) > now; })
     .sort(function (a, b) { return at(a.id, a.start) - at(b.id, b.start); });
 
+  // Our own checkout once it's live, Square's page until then.
+  var pay = window.RB_CHECKOUT || {};
+  var ownCheckout = !!(pay.live && pay.api);
+  function bookUrl(c) { return ownCheckout ? "checkout.html?class=" + encodeURIComponent(c.id) : c.checkout; }
+
   /* ---------- Small helpers ---------- */
 
   function esc(s) {
@@ -77,11 +82,15 @@
   var list = document.getElementById("class-list");
   var chev = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
+  function waitlist(c) {
+    return '<a class="btn btn--ghost btn--small" href="mailto:' + esc(info.email) + "?subject=" + encodeURIComponent("Waitlist for " + c.name + ", " + shortDate(c)) + '">Join the waitlist</a>';
+  }
+
   function classCard(c) {
     var start = at(c.id, c.start);
     var cta = c.soldOut
-      ? '<a class="btn btn--ghost btn--small" href="mailto:' + esc(info.email) + "?subject=" + encodeURIComponent("Waitlist for " + c.name + ", " + shortDate(c)) + '">Join the waitlist</a>'
-      : '<a class="btn btn--small" href="' + esc(c.checkout) + '" data-reserve="' + esc(c.type) + '" data-class="' + esc(c.id) + '"><span class="hide-sm">Reserve my spot</span><span class="show-sm">Reserve</span></a>';
+      ? waitlist(c)
+      : '<a class="btn btn--small" href="' + esc(bookUrl(c)) + '" data-reserve="' + esc(c.type) + '" data-class="' + esc(c.id) + '"><span class="hide-sm">Reserve my spot</span><span class="show-sm">Reserve</span></a>';
     var bring = c.bringList && c.bringList.length
       ? "<ul>" + c.bringList.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + (c.provided ? "<p>" + esc(c.provided) + "</p>" : "")
       : "<p>" + esc(c.bring || "") + "</p>";
@@ -190,6 +199,24 @@
     }
   }
 
+  // With our own checkout, full classes switch to "Sold out" by themselves.
+  if (list && ownCheckout) {
+    fetch(pay.api + "/sold-out").then(function (r) { return r.json(); }).then(function (d) {
+      upcoming.forEach(function (c) {
+        if (c.soldOut || d.soldOut.indexOf(c.id) < 0) return;
+        c.soldOut = true;
+        var btn = list.querySelector('[data-class="' + c.id + '"]');
+        if (btn) btn.outerHTML = spotsBadge(c) + waitlist(c);
+      });
+    }).catch(function () { /* checkout page still stops overbooking */ });
+  }
+
+  var giftStrip = document.getElementById("gift-cards");
+  if (giftStrip && info.giftCards) {
+    giftStrip.querySelector("a").href = info.giftCards;
+    giftStrip.hidden = false;
+  }
+
   // "Next class" pill in the hero
   var next = document.getElementById("next-class");
   var firstOpen = upcoming.filter(function (c) { return !c.soldOut; })[0];
@@ -223,7 +250,7 @@
       };
       if (c.price != null) {
         e.offers = {
-          "@type": "Offer", url: c.checkout, price: String(c.price), priceCurrency: "USD",
+          "@type": "Offer", url: new URL(bookUrl(c), location.href).href, price: String(c.price), priceCurrency: "USD",
           availability: !c.soldOut ? "https://schema.org/InStock" : "https://schema.org/SoldOut"
         };
       }

@@ -14,6 +14,8 @@
    capacity   Total seats in the class.
    soldOut    Optional. Add  soldOut: true  when a class fills up to show
               "Sold out" and turn off its booking button.
+   alreadySold  Optional. Seats sold outside the website checkout (old
+              Square links, cash, Venmo). The checkout subtracts these.
    checkout   The Square payment link for this date. Leave it out to keep a
               date off the homepage while its booked page still works.
    ========================================================================== */
@@ -125,12 +127,23 @@ window.RB_CLASSES = [
   }
 ];
 
+/* Payment on ryleesbake.com.
+   live  false = "Reserve" buttons open Square's page (as before).
+         true  = "Reserve" buttons open our own checkout.html.
+   api   Address of the checkout server (see worker/README.md). */
+window.RB_CHECKOUT = {
+  live: false,
+  api: ""
+};
+
 /* Shared business details used by both pages. */
 window.RB_INFO = {
   name: "Rylee's Bake",
   email: "ryleesbake@gmail.com",
   facebook: "https://www.facebook.com/profile.php?id=61573125724592",
   reviews: "https://www.facebook.com/profile.php?id=61573125724592&sk=reviews",
+  // Paste the Square eGift Card page link here to show gift cards on the homepage.
+  giftCards: "",
   privateClassForm: "https://docs.google.com/forms/d/e/1FAIpQLSfYBBfUP6SKK-DPc8k233DRJyjPu90RRjPOQ7ujXxhpwyw9_A/viewform",
   // Shown only on the booked page, after someone has paid.
   address: {
