@@ -123,6 +123,7 @@ window.RB_CLASSES = [
     start: "11:30",
     end: "14:00",
     capacity: 8,
+    alreadySold: -1, // gives back the seat from the Dec 27 test booking
     checkout: "https://square.link/u/fiZJXz2c"
   }
 ];
@@ -132,7 +133,7 @@ window.RB_CLASSES = [
          true  = "Reserve" buttons open our own checkout.html.
    api   Address of the checkout server (see worker/README.md). */
 window.RB_CHECKOUT = {
-  live: false,
+  live: true,
   api: "https://ryleesbake-checkout.ryleesbake.workers.dev"
 };
 
