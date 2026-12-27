@@ -64,6 +64,9 @@
 
   async function start() {
     var id = new URLSearchParams(location.search).get("class");
+    // Dates that still book on Square go straight there.
+    var onSquare = window.RB_CLASSES.filter(function (c) { return c.id === id && c.useSquareLink; })[0];
+    if (onSquare) return location.replace(onSquare.checkout);
     if (!API) { $("pay-title").textContent = "Booking"; return closed("Online booking isn't open here yet."); }
     try { cls = await call("/class?id=" + encodeURIComponent(id || "")); }
     catch (e) {

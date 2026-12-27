@@ -25,7 +25,7 @@ function findClass(id) {
   return {
     id: c.id, type: c.type, name: t.name, title: t.title,
     cents: Math.round((c.price ?? t.price) * 100),
-    open: !c.soldOut && start > new Date(),
+    open: !c.soldOut && !c.useSquareLink && start > new Date(),
     seats: c.capacity - (c.alreadySold || 0),
     date: start.toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric", year: "numeric" })
   };

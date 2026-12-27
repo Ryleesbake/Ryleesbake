@@ -16,6 +16,9 @@
               "Sold out" and turn off its booking button.
    alreadySold  Optional. Seats sold outside the website checkout (old
               Square links, cash, Venmo). The checkout subtracts these.
+   useSquareLink  Optional. true = this date books on its Square link instead
+              of our own checkout. Seats aren't counted by the site, so add
+              soldOut: true  by hand when it fills.
    checkout   The Square payment link for this date. Leave it out to keep a
               date off the homepage while its booked page still works.
    ========================================================================== */
@@ -67,6 +70,7 @@ window.RB_CLASSES = [
     start: "11:30",
     end: "14:00",
     capacity: 8,
+    useSquareLink: true, // already selling on the Square link, so it stays there
     checkout: "https://square.link/u/HLU89BJU"
   },
   {

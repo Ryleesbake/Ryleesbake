@@ -57,7 +57,7 @@
   // Our own checkout once it's live, Square's page until then.
   var pay = window.RB_CHECKOUT || {};
   var ownCheckout = !!(pay.live && pay.api);
-  function bookUrl(c) { return ownCheckout ? "checkout.html?class=" + encodeURIComponent(c.id) : c.checkout; }
+  function bookUrl(c) { return ownCheckout && !c.useSquareLink ? "checkout.html?class=" + encodeURIComponent(c.id) : c.checkout; }
 
   /* ---------- Small helpers ---------- */
 
