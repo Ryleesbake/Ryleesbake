@@ -6,9 +6,9 @@ workers_dev = true
 # Public settings. Secrets never go in this file: this repository is public.
 # Add SQUARE_ACCESS_TOKEN in Cloudflare as an encrypted Secret.
 [vars]
-SQUARE_ENV = "sandbox"          # "sandbox" = test mode, "production" = real cards
-SQUARE_APPLICATION_ID = "sandbox-sq0idb-rPB0QFpppq8EjSNKTU3A9A"      # Square Developer Console > Credentials
-SQUARE_LOCATION_ID = "LTS5TV3C67Q70"         # Square Developer Console > Locations
+SQUARE_ENV = "production"       # "sandbox" = test mode, "production" = real cards
+SQUARE_APPLICATION_ID = "sq0idp-mLUq32Bq9BjgHSI_NpR-iQ"      # Square Developer Console > Credentials
+SQUARE_LOCATION_ID = "L1C039XK33WT3"         # Square Developer Console > Locations
 ALLOWED_ORIGINS = "https://ryleesbake.com,https://www.ryleesbake.com"
 
 # Keeps the seat count for each class.
