@@ -135,7 +135,7 @@
       if (giftCents) body.giftToken = await token(gift);
       sent = true;
       await call("/book", body);
-      location.href = "booked.html?class=" + encodeURIComponent(cls.id);
+      location.href = "booked.html?class=" + encodeURIComponent(cls.id) + "&booking=" + bookingId;
       return;
     } catch (e) {
       if (sent && !e.known || e.info && e.info.stop) {

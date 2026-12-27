@@ -4,7 +4,7 @@ compatibility_date = "2026-10-01"
 workers_dev = true
 
 # Public settings. Secrets never go in this file: this repository is public.
-# Add SQUARE_ACCESS_TOKEN in Cloudflare as an encrypted Secret.
+# Add SQUARE_ACCESS_TOKEN and CLASS_ADDRESS in Cloudflare as encrypted Secrets.
 [vars]
 SQUARE_ENV = "production"       # "sandbox" = test mode, "production" = real cards
 SQUARE_APPLICATION_ID = "sq0idp-mLUq32Bq9BjgHSI_NpR-iQ"      # Square Developer Console > Credentials

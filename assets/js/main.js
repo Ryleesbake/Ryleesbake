@@ -83,7 +83,7 @@
   var chev = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
   function waitlist(c) {
-    return '<a class="btn btn--ghost btn--small" href="mailto:' + esc(info.email) + "?subject=" + encodeURIComponent("Waitlist for " + c.name + ", " + shortDate(c)) + '">Join the waitlist</a>';
+    return '<a class="btn btn--ghost btn--small" href="#waitlist" aria-label="Join the waitlist for ' + esc(c.name) + ", " + shortDate(c) + '">Join the waitlist</a>';
   }
 
   function classCard(c) {
@@ -107,7 +107,7 @@
           '<div class="class-card__more-body">' +
             '<ul class="class-card__meta">' +
               "<li>" + icon.clock + timeRange(c) + " · " + duration(c) + "</li>" +
-              "<li>" + icon.pin + "Clermont, FL · exact address on your confirmation page</li>" +
+              "<li>" + icon.pin + "Clermont, FL · exact address after you book</li>" +
               "<li>" + icon.seat + "Small group, " + esc(c.capacity) + " students max</li>" +
             "</ul>" +
             (c.forWho ? '<p class="more-label">Who it\'s for</p><p>' + esc(c.forWho) + ".</p>" : "") +
@@ -226,8 +226,9 @@
     next.hidden = false;
   }
 
-  // Search-engine event listings for each upcoming class
-  if (list && upcoming.length) {
+  // Search-engine event listings. tools/build.mjs saves these into index.html,
+  // so in the browser they are normally already on the page.
+  if (list && upcoming.length && !document.getElementById("class-events")) {
     var events = upcoming.map(function (c) {
       var e = {
         "@context": "https://schema.org",
@@ -244,7 +245,7 @@
         location: {
           "@type": "Place",
           name: "Rylee's Bake",
-          address: { "@type": "PostalAddress", addressLocality: "Clermont", addressRegion: "FL", postalCode: "34715", addressCountry: "US" }
+          address: { "@type": "PostalAddress", addressLocality: "Clermont", addressRegion: "FL", addressCountry: "US" }
         },
         organizer: { "@type": "Organization", name: "Rylee's Bake", url: location.origin + location.pathname }
       };
@@ -257,9 +258,35 @@
       return e;
     });
     var s = document.createElement("script");
+    s.id = "class-events";
     s.type = "application/ld+json";
     s.textContent = JSON.stringify(events);
     document.head.appendChild(s);
+  }
+
+  /* ---------- Waitlist ---------- */
+
+  // The form loads when someone opens it. ryleesbake.com/#waitlist opens it directly.
+  var wait = document.getElementById("waitlist");
+  if (wait && info.waitlistForm) {
+    var frame = wait.querySelector("iframe");
+    wait.addEventListener("toggle", function () {
+      if (!wait.open || frame.src) return;
+      frame.src = "https://tally.so/embed/" + info.waitlistForm + "?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1";
+      var w = document.createElement("script");
+      w.src = "https://tally.so/widgets/embed.js";
+      document.body.appendChild(w);
+    });
+    var openWait = function () {
+      if (location.hash !== "#waitlist") return;
+      wait.open = true;
+      wait.scrollIntoView({ block: "start" });
+    };
+    openWait();
+    window.addEventListener("hashchange", openWait);
+    document.addEventListener("click", function (ev) {
+      if (ev.target.closest('a[href="#waitlist"]')) wait.open = true;
+    });
   }
 
   /* ---------- Booked page ---------- */
@@ -270,8 +297,11 @@
     // Only show class-specific details when the Square redirect names the date.
     // Without ?class=, keep the page generic rather than guessing a date.
     var c = classes.filter(function (x) { return x.id === wanted; })[0];
-    var a = info.address || {};
-    var oneLine = a.street + ", " + a.city + ", " + a.state + " " + a.zip;
+    // The street address comes from the checkout server, and only for a paid booking.
+    var place = info.area;
+    var addressEl = document.querySelector("[data-address]");
+    var directions = document.querySelector("[data-directions]");
+    var bookingId = new URLSearchParams(location.search).get("booking");
 
     if (c) {
       document.querySelector("[data-when]").textContent = longDate(c) + " · " + timeRange(c);
@@ -301,10 +331,6 @@
       var nextCard = document.querySelector("[data-next-class]");
       if (nextCard && c.type === "201") nextCard.hidden = true;
     }
-    document.querySelector("[data-address]").textContent = oneLine;
-    document.querySelector("[data-directions]").href =
-      "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(oneLine);
-
     var gcal = document.querySelector("[data-gcal]");
     var ics = document.querySelector("[data-ics]");
     if (c) {
@@ -312,15 +338,16 @@
       var s0 = stamp(at(c.id, c.start)), s1 = stamp(at(c.id, c.end));
       var title = c.name + " with Rylee's Bake";
       var details = "Hands-on sourdough class. What to bring: " + (c.bring || "just yourself") + " Questions: " + info.email;
-      gcal.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      var setCalendar = function () { gcal.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
         "&text=" + encodeURIComponent(title) + "&dates=" + s0 + "/" + s1 +
-        "&location=" + encodeURIComponent(oneLine) + "&details=" + encodeURIComponent(details);
+        "&location=" + encodeURIComponent(place) + "&details=" + encodeURIComponent(details); };
+      setCalendar();
       ics.addEventListener("click", function (ev) {
         ev.preventDefault();
         var body = [
           "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rylee's Bake//Class//EN", "BEGIN:VEVENT",
           "UID:" + c.id + "@ryleesbake", "DTSTAMP:" + stamp(new Date()), "DTSTART:" + s0, "DTEND:" + s1,
-          "SUMMARY:" + title, "LOCATION:" + oneLine.replace(/,/g, "\\,"), "DESCRIPTION:" + details.replace(/,/g, "\\,"),
+          "SUMMARY:" + title, "LOCATION:" + place.replace(/,/g, "\\,"), "DESCRIPTION:" + details.replace(/,/g, "\\,"),
           "END:VEVENT", "END:VCALENDAR"
         ].join("\r\n");
         var url = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
@@ -331,6 +358,19 @@
       });
     } else {
       gcal.hidden = true; ics.hidden = true;
+    }
+
+    if (c && bookingId && pay.api) {
+      fetch(pay.api + "/address?class=" + encodeURIComponent(c.id) + "&booking=" + encodeURIComponent(bookingId))
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (d) {
+          if (!d.address) return;
+          place = d.address;
+          addressEl.textContent = place;
+          directions.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place);
+          directions.hidden = false;
+          setCalendar();
+        }).catch(function () { /* the text about directions still applies */ });
     }
   }
 

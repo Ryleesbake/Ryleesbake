@@ -1,6 +1,7 @@
 /* Rylee's Bake checkout server.
    GET  /class?id=YYYY-MM-DD   details needed to show the checkout page
    GET  /sold-out              dates with no seats left
+   GET  /address?class=&booking=  street address, for paid bookings only
    POST /gift-card             balance of a gift card
    POST /book                  take payment and save the seat              */
 import "./window.js";
@@ -140,6 +141,11 @@ async function route(req, env) {
       id: c.id, type: c.type, name: c.name, title: c.title, date: c.date, cents: c.cents, maxSeats: left,
       square: { env: env.SQUARE_ENV, applicationId: env.SQUARE_APPLICATION_ID, locationId: env.SQUARE_LOCATION_ID }
     };
+  }
+  if (key === "GET /address") {
+    const paid = await seats.isPaid(url.searchParams.get("booking") || "", url.searchParams.get("class") || "");
+    if (!paid) throw new Stop(404, "Not found.");
+    return { address: env.CLASS_ADDRESS || null };
   }
   if (key === "GET /sold-out") {
     const open = window.RB_CLASSES.map((c) => findClass(c.id)).filter((c) => c && c.open);

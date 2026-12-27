@@ -149,12 +149,10 @@ window.RB_INFO = {
   reviews: "https://www.facebook.com/profile.php?id=61573125724592&sk=reviews",
   // Paste the Square eGift Card page link here to show gift cards on the homepage.
   giftCards: "https://app.squareup.com/gift/MLT6P1SG9FPEG/order",
-  privateClassForm: "https://docs.google.com/forms/d/e/1FAIpQLSfYBBfUP6SKK-DPc8k233DRJyjPu90RRjPOQ7ujXxhpwyw9_A/viewform",
-  // Shown only on the booked page, after someone has paid.
-  address: {
-    street: "1335 Zeek Ridge St",
-    city: "Clermont",
-    state: "FL",
-    zip: "34715"
-  }
+  // Tally form behind "Tell me about the next class".
+  waitlistForm: "e5EkWx",
+  privateClassForm: "https://ryleesbake.com/private-class.html",
+  // The street address is NOT kept here, because this file is public. The
+  // checkout server gives it only to people who have paid (worker/README.md).
+  area: "Clermont, FL"
 };

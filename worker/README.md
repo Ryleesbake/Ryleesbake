@@ -6,6 +6,7 @@ Takes Square payments for `checkout.html` and keeps the seat count for each clas
 
 1. Cloudflare > Workers & Pages > Create > import this repository. Name it `ryleesbake-checkout` and set the root directory to `worker`.
 2. In the Worker, go to Settings > Variables and Secrets and add a **Secret** named `SQUARE_ACCESS_TOKEN` (the sandbox token first). Never put it in this repository, which is public.
+   Add a second Secret named `CLASS_ADDRESS` with the full street address on one line. Paid customers see it on the confirmation page. Without it, the page says Rylee will text the address.
 3. In `wrangler.toml`, fill in `SQUARE_APPLICATION_ID` and `SQUARE_LOCATION_ID` (sandbox values first).
 4. In `classes.js`, set `RB_CHECKOUT.api` to the Worker's address, with no slash at the end.
 5. Test at `checkout.html?class=<date>` with a Square sandbox test card. "Reserve" buttons still go to Square at this point.

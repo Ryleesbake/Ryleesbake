@@ -403,3 +403,15 @@ p { margin: 0; text-wrap: pretty; }
 .gift-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: 32px; padding: 24px 28px; border-radius: var(--radius); background: var(--rose); color: #4a3a32; }
 .gift-strip[hidden] { display: none; }
 .gift-strip h3 { color: var(--ink); margin-bottom: 4px; }
+
+/* Waitlist --------------------------------------------------------------- */
+.waitlist { margin-top: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); scroll-margin-top: 96px; }
+.waitlist summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 24px 28px; cursor: pointer; list-style: none; }
+.waitlist summary::-webkit-details-marker { display: none; }
+.waitlist summary strong { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.15; font-weight: 600; margin-bottom: 4px; }
+.waitlist summary strong + span { color: var(--muted); }
+.waitlist[open] .waitlist__btn { display: none; }
+.waitlist iframe { display: block; border: 0; width: calc(100% - 56px); max-width: 640px; margin: 0 28px 28px; }
+.form-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 34px); }
+.form-card iframe { display: block; border: 0; width: 100%; }
+.btn[hidden] { display: none; }

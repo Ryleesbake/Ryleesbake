@@ -33,6 +33,10 @@ export class SeatBook extends DurableObject {
     return "new";
   }
 
+  isPaid(id, classId) {
+    return this.sql.exec("SELECT 1 FROM bookings WHERE id = ? AND class_id = ? AND status = 'paid'", id, classId).toArray().length > 0;
+  }
+
   mark(id, status) { this.sql.exec("UPDATE bookings SET status = ? WHERE id = ?", status, id); }
   release(id) { this.sql.exec("DELETE FROM bookings WHERE id = ? AND status = 'held'", id); }
 
