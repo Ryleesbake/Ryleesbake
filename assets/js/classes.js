@@ -133,7 +133,7 @@ window.RB_CLASSES = [
    api   Address of the checkout server (see worker/README.md). */
 window.RB_CHECKOUT = {
   live: false,
-  api: ""
+  api: "https://ryleesbake-checkout.ryleesbake.workers.dev"
 };
 
 /* Shared business details used by both pages. */
