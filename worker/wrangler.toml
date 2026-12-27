@@ -7,8 +7,8 @@ workers_dev = true
 # Add SQUARE_ACCESS_TOKEN in Cloudflare as an encrypted Secret.
 [vars]
 SQUARE_ENV = "sandbox"          # "sandbox" = test mode, "production" = real cards
-SQUARE_APPLICATION_ID = ""      # Square Developer Console > Credentials
-SQUARE_LOCATION_ID = ""         # Square Developer Console > Locations
+SQUARE_APPLICATION_ID = "sandbox-sq0idb-rPB0QFpppq8EjSNKTU3A9A"      # Square Developer Console > Credentials
+SQUARE_LOCATION_ID = "LTS5TV3C67Q70"         # Square Developer Console > Locations
 ALLOWED_ORIGINS = "https://ryleesbake.com,https://www.ryleesbake.com"
 
 # Keeps the seat count for each class.
