@@ -143,7 +143,7 @@ window.RB_INFO = {
   facebook: "https://www.facebook.com/profile.php?id=61573125724592",
   reviews: "https://www.facebook.com/profile.php?id=61573125724592&sk=reviews",
   // Paste the Square eGift Card page link here to show gift cards on the homepage.
-  giftCards: "",
+  giftCards: "https://app.squareup.com/gift/MLT6P1SG9FPEG/order",
   privateClassForm: "https://docs.google.com/forms/d/e/1FAIpQLSfYBBfUP6SKK-DPc8k233DRJyjPu90RRjPOQ7ujXxhpwyw9_A/viewform",
   // Shown only on the booked page, after someone has paid.
   address: {
