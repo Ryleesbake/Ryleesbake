@@ -11,7 +11,7 @@ const SITE = "https://ryleesbake.com";
 const FIRST_REVIEW = "2027-01-16"; // earlier students were emailed by hand from Gmail
 
 // 201 class date: day its invite goes out.
-const INVITES = { "2027-04-24": "2027-03-18", "2027-06-26": "2027-05-20" };
+const INVITES = { "2027-02-20": "2027-01-10", "2027-04-24": "2027-03-18", "2027-06-26": "2027-05-20" };
 
 const addDays = (id, n) => new Date(Date.parse(id + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 
