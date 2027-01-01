@@ -108,7 +108,7 @@ export async function sendDueEmails(env, seats, findClass) {
         if (s.class_id === id && !s.refunded && await isRefunded(env, s)) await seats.setRefunded(s.booking_id);
       }
       const list = (await people(env, seats, findClass, today)).filter((p) => p.dates.has(id));
-      await send(env, seats, "review", c, list, "A small favor?", (v) => ({ html: reviewHtml(v), text:
+      await send(env, seats, "review", c, list, "a small favor? Just a review :)", (v) => ({ html: reviewHtml(v), text:
         `Hi ${v.first},\n\nThank you for baking with me! When a neighbor wants to learn to bake, reviews help them find me.\n\nIf you have two minutes, would you share your honest experience from class?\n\nGoogle: https://g.page/r/CZGrPC1GCspSEBM/review\nFacebook: https://www.facebook.com/profile.php?id=61573125724592&sk=reviews\n\nHappy baking,\nRylee` }), "");
     } catch (e) { console.error("REVIEW EMAIL NOT SENT", id, String(e)); }
   }
