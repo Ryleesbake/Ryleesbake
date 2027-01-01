@@ -72,18 +72,13 @@
     seat: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
   };
 
-  // Only a "Sold out" badge; open classes don't show a seat count.
-  function spotsBadge(c) {
-    return c.soldOut ? '<span class="badge badge--calm">Sold out</span>' : "";
-  }
-
   /* ---------- Home page: class columns ---------- */
 
   var list = document.getElementById("class-list");
   var chev = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
   function waitlist(c) {
-    return '<a class="btn btn--ghost btn--small" href="#waitlist" aria-label="Join the waitlist for ' + esc(c.name) + ", " + shortDate(c) + '">Join the waitlist</a>';
+    return '<a class="btn btn--ghost btn--small sold-btn" href="#waitlist" data-soldout="' + esc(c.id) + '"><strong>Sold out</strong> <span>Join waitlist?</span></a>';
   }
 
   function classCard(c) {
@@ -100,7 +95,7 @@
           '<div class="cal" aria-hidden="true"><span class="cal__month">' + fmt(start, { month: "short" }) + '</span><span class="cal__day">' + fmt(start, { day: "numeric" }) + "</span></div>" +
           '<div class="class-card__info"><h4><span class="hide-sm">' + longDate(c) + '</span><span class="show-sm">' + shortDate(c) + "</span></h4>" +
           '<p class="class-card__time">' + timeRange(c) + (c.price != null ? ' · <strong>$' + esc(c.price) + "</strong><span class=\"hide-sm\"> per person</span>" : "") + "</p></div>" +
-          (c.soldOut ? spotsBadge(c) : "") + cta +
+          cta +
         "</div>" +
         '<details class="class-card__more">' +
           "<summary>Class details " + chev + "</summary>" +
@@ -197,6 +192,37 @@
       dlg.querySelector("[data-close]").addEventListener("click", function () { dlg.close(); });
       dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); });
     }
+
+    // Sold-out pop-up: join the waitlist, or book the next open date instead
+    var full = document.getElementById("sold-out");
+    if (full && typeof full.showModal === "function") {
+      var nextBtn = full.querySelector("[data-book-next]");
+      var nextId = null;
+      list.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-soldout]");
+        if (!btn) return;
+        ev.preventDefault();
+        var c = upcoming.filter(function (x) { return x.id === btn.getAttribute("data-soldout"); })[0];
+        var n = upcoming.filter(function (x) { return x.type === c.type && !x.soldOut && x.id > c.id; })[0];
+        full.querySelector("[data-full-title]").textContent = shortDate(c) + " is sold out";
+        full.querySelector("[data-full-text]").textContent = n
+          ? "Join the waitlist and I'll let you know if a spot opens, or go ahead and sign up for the next " + c.name + "."
+          : "Join the waitlist and I'll let you know if a spot opens or a new date is added.";
+        nextId = n ? n.id : null;
+        nextBtn.hidden = !n;
+        if (n) nextBtn.textContent = "Sign up for " + longDate(n);
+        full.showModal();
+      });
+      // Uses that date's own button, so 201 still gets its quick check.
+      nextBtn.addEventListener("click", function () {
+        full.close();
+        var b = list.querySelector('[data-class="' + nextId + '"]');
+        if (b) b.click();
+      });
+      full.querySelector("[data-join]").addEventListener("click", function () { full.close(); });
+      full.querySelector("[data-close]").addEventListener("click", function () { full.close(); });
+      full.addEventListener("click", function (ev) { if (ev.target === full) full.close(); });
+    }
   }
 
   // With our own checkout, full classes switch to "Sold out" by themselves.
@@ -206,8 +232,9 @@
         if (c.soldOut || d.soldOut.indexOf(c.id) < 0) return;
         c.soldOut = true;
         var btn = list.querySelector('[data-class="' + c.id + '"]');
-        if (btn) btn.outerHTML = spotsBadge(c) + waitlist(c);
+        if (btn) btn.outerHTML = waitlist(c);
       });
+      showNext();
     }).catch(function () { /* checkout page still stops overbooking */ });
   }
 
@@ -219,12 +246,14 @@
 
   // "Next class" pill in the hero
   var next = document.getElementById("next-class");
-  var firstOpen = upcoming.filter(function (c) { return !c.soldOut; })[0];
-  if (next && firstOpen) {
-    next.querySelector("[data-next-text]").textContent =
+  function showNext() {
+    var firstOpen = upcoming.filter(function (c) { return !c.soldOut; })[0];
+    if (!next) return;
+    next.hidden = !firstOpen;
+    if (firstOpen) next.querySelector("[data-next-text]").textContent =
       "Next class: " + shortDate(firstOpen) + " · " + firstOpen.name;
-    next.hidden = false;
   }
+  showNext();
 
   // Search-engine event listings. tools/build.mjs saves these into index.html,
   // so in the browser they are normally already on the page.
@@ -285,7 +314,7 @@
     openWait();
     window.addEventListener("hashchange", openWait);
     document.addEventListener("click", function (ev) {
-      if (ev.target.closest('a[href="#waitlist"]')) wait.open = true;
+      if (!ev.defaultPrevented && ev.target.closest('a[href="#waitlist"]')) wait.open = true;
     });
   }
 

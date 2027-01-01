@@ -19,7 +19,7 @@ A fast, dependency-free static site: plain HTML, CSS and JavaScript, self-hosted
 Everything about the schedule lives in **`assets/js/classes.js`**. After any change, run the build step below.
 
 - **Add a date:** copy an entry in `RB_CLASSES`, change `id` (the date as `YYYY-MM-DD`), `type` (`"101"` or `"201"`), `capacity` and `checkout` (the Square link).
-- **Full classes** switch to "Sold out" by themselves when booked through our checkout. Dates marked `useSquareLink` need `soldOut: true` added by hand.
+- **Full classes** switch to "Sold out" by themselves when booked through our checkout. Dates marked `useSquareLink` need `soldOut: true` added by hand. The sold-out button opens a pop-up to join the waitlist or book the next open date.
 - **Change a price:** edit `price` under `RB_CLASS_TYPES`. To set a one-off price for a single date, add `price` to that date's entry.
 - **Old dates** hide themselves once the class has ended.
 

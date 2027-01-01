@@ -23,6 +23,25 @@
     $("pay-closed-text").textContent = message;
     $("pay-closed").hidden = false;
   }
+  // Full class: offer the waitlist, or the next open date of the same class.
+  async function soldOut(id) {
+    var open = [];
+    try {
+      var full = (await call("/sold-out")).soldOut;
+      var type = window.RB_CLASSES.filter(function (c) { return c.id === id; })[0].type;
+      open = window.RB_CLASSES.filter(function (c) {
+        return c.type === type && c.checkout && c.id > id && !c.soldOut && full.indexOf(c.id) < 0;
+      }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    } catch (e) { /* the waitlist still works */ }
+    closed("This class is sold out. Join the waitlist" + (open.length ? ", or go ahead and sign up for the next class." : "."));
+    $("pay-waitlist").hidden = false;
+    $("pay-dates").classList.add("btn--ghost");
+    if (open.length) {
+      var day = new Date(open[0].id + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
+      $("pay-dates").textContent = "Sign up for " + day;
+      $("pay-dates").href = "checkout.html?class=" + encodeURIComponent(open[0].id);
+    }
+  }
   function showError(message, el) {
     $("pay-error").textContent = message || "";
     $("pay-error").hidden = !message;
@@ -65,7 +84,7 @@
   async function start() {
     var id = new URLSearchParams(location.search).get("class");
     // Dates that still book on Square go straight there.
-    var onSquare = window.RB_CLASSES.filter(function (c) { return c.id === id && c.useSquareLink; })[0];
+    var onSquare = window.RB_CLASSES.filter(function (c) { return c.id === id && c.useSquareLink && !c.soldOut; })[0];
     if (onSquare) return location.replace(onSquare.checkout);
     if (!API) { $("pay-title").textContent = "Booking"; return closed("Online booking isn't open here yet."); }
     try { cls = await call("/class?id=" + encodeURIComponent(id || "")); }
@@ -77,7 +96,7 @@
     $("pay-title").textContent = cls.title;
     $("pay-date").textContent = cls.date + " · Clermont, FL · " + money(cls.cents) + " per person";
     $("test-note").hidden = cls.square.env === "production";
-    if (!cls.maxSeats) return closed("This class is sold out.");
+    if (!cls.maxSeats) return soldOut(id);
     for (var i = 1; i <= Math.min(8, cls.maxSeats); i++) $("seats").add(new Option(i, i));
     form.hidden = false;
     refresh();

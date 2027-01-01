@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261227b">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270101a">
 
   <noscript><style>.class-col__more { display: block !important; } .see-more { display: none; }</style></noscript>
 
@@ -383,6 +383,15 @@
     </div>
   </footer>
 
+  <dialog class="confirm" id="sold-out" aria-labelledby="sold-out-title">
+    <button type="button" class="confirm__close" data-close aria-label="Close">&times;</button>
+    <h3 id="sold-out-title" data-full-title>This class is sold out</h3>
+    <p data-full-text></p>
+    <div class="confirm__actions">
+      <a class="btn" href="#waitlist" data-join>Join the waitlist</a>
+      <button type="button" class="btn btn--ghost" data-book-next>Sign up for the next class</button>
+    </div>
+  </dialog>
   <dialog class="confirm" id="confirm-201" aria-labelledby="confirm-title">
     <button type="button" class="confirm__close" data-close aria-label="Close">&times;</button>
     <p class="eyebrow">Quick check</p>
@@ -395,7 +404,7 @@
       <button type="button" class="btn btn--ghost" data-see-101>See Sourdough 101 dates</button>
     </div>
   </dialog>
-  <script src="assets/js/classes.js?v=20261227b"></script>
-  <script src="assets/js/main.js?v=20261227b"></script>
+  <script src="assets/js/classes.js?v=20270101a"></script>
+  <script src="assets/js/main.js?v=20270101a"></script>
 </body>
 </html>
