@@ -10,6 +10,9 @@ SQUARE_ENV = "production"       # "sandbox" = test mode, "production" = real car
 SQUARE_APPLICATION_ID = "sq0idp-mLUq32Bq9BjgHSI_NpR-iQ"      # Square Developer Console > Credentials
 SQUARE_LOCATION_ID = "L1C039XK33WT3"         # Square Developer Console > Locations
 ALLOWED_ORIGINS = "https://ryleesbake.com,https://www.ryleesbake.com"
+# Booking confirmation email. Off until the RESEND_API_KEY Secret is added.
+EMAIL_FROM = "Rylee's Bake <hello@ryleesbake.com>"
+EMAIL_REPLY_TO = "ryleesbake@gmail.com"
 
 # Keeps the seat count for each class.
 [[durable_objects.bindings]]

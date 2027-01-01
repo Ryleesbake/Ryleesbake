@@ -21,6 +21,16 @@ Takes Square payments for `checkout.html` and keeps the seat count for each clas
 
 To undo, set `live` back to `false` and turn the Square links back on.
 
+## Booking confirmation email
+
+After each paid booking the server emails the customer the date, address and what to bring (`src/email.js`). To turn it on:
+
+1. In [Resend](https://resend.com), add the domain `ryleesbake.com` and let it add its DNS records in Cloudflare.
+2. Create an API key with **Sending access** only.
+3. In the Worker, go to Settings > Variables and Secrets and add it as a **Secret** named `RESEND_API_KEY`.
+
+Remove the secret to turn it off. Dates with `useSquareLink` don't get this email.
+
 ## Good to know
 
 - Refunding in Square doesn't reopen the seat. Lower `alreadySold` by one for that date (it can go below 0).

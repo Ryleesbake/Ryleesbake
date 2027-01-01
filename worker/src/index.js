@@ -7,6 +7,7 @@
 import "./window.js";
 import "../../assets/js/classes.js";
 import { square, SquareError } from "./square.js";
+import { sendBookingEmail } from "./email.js";
 export { SeatBook } from "./seats.js";
 
 const TZ = "America/New_York";
@@ -23,11 +24,13 @@ function findClass(id) {
   if (!c || !c.checkout) return null;
   const t = TYPES[c.type];
   const start = startOf(c);
+  const clock = (hm) => { const [h, m] = hm.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   return {
     id: c.id, type: c.type, name: t.name, title: t.title,
     cents: Math.round((c.price ?? t.price) * 100),
     open: !c.soldOut && !c.useSquareLink && start > new Date(),
     seats: c.capacity - (c.alreadySold || 0),
+    time: `${clock(c.start)} to ${clock(c.end)}`, details: { ...t, ...c },
     date: start.toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric", year: "numeric" })
   };
 }
@@ -101,7 +104,7 @@ async function takePayment(env, c, b) {
   }
 }
 
-async function book(env, seats, body) {
+async function book(env, seats, body, ctx) {
   const b = readBooking(body);
   const c = findClass(b.classId);
   if (!c || !c.open) throw new Stop(409, "This class is no longer open for booking.");
@@ -124,10 +127,11 @@ async function book(env, seats, body) {
     throw unsure();
   }
   await seats.mark(b.id, "paid");
+  ctx.waitUntil(sendBookingEmail(env, c, b));
   return { ok: true };
 }
 
-async function route(req, env) {
+async function route(req, env, ctx) {
   const url = new URL(req.url);
   // Test-mode bookings are counted separately and never use up real seats.
   const seats = env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV));
@@ -164,13 +168,13 @@ async function route(req, env) {
       if (!card || card.state !== "ACTIVE" || !card.balance_money?.amount) throw new Stop(400, "That gift card has no balance left.");
       return { balanceCents: card.balance_money.amount };
     }
-    if (url.pathname === "/book") return book(env, seats, body);
+    if (url.pathname === "/book") return book(env, seats, body, ctx);
   }
   throw new Stop(404, "Not found.");
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin");
     const headers = { "Cache-Control": "no-store", Vary: "Origin" };
     if (env.ALLOWED_ORIGINS.split(",").includes(origin)) {
@@ -179,7 +183,7 @@ export default {
     }
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
     try {
-      return Response.json(await route(req, env), { headers });
+      return Response.json(await route(req, env, ctx), { headers });
     } catch (e) {
       if (!(e instanceof Stop)) console.error(e);
       const known = e instanceof Stop;
