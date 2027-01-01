@@ -8,6 +8,7 @@ import "./window.js";
 import "../../assets/js/classes.js";
 import { square, SquareError } from "./square.js";
 import { sendBookingEmail } from "./email.js";
+import { sendDueEmails, stopPage } from "./students.js";
 export { SeatBook } from "./seats.js";
 
 const TZ = "America/New_York";
@@ -82,7 +83,7 @@ async function takePayment(env, c, b) {
     buyer_email_address: b.email, note, ...extra
   }).then((r) => r.payment);
 
-  if (!b.gift) { await pay("-c", b.card, total, { autocomplete: true }); return; }
+  if (!b.gift) return [(await pay("-c", b.card, total, { autocomplete: true })).id];
 
   // Approve everything first and collect at the end, so nothing is taken
   // from the gift card if the second card is declined.
@@ -97,6 +98,7 @@ async function takePayment(env, c, b) {
       approved.push((await pay("-c", b.card, due, { autocomplete: false })).id);
     }
     await square(env, `/v2/orders/${order.id}/pay`, { idempotency_key: b.id + "-p", payment_ids: approved });
+    return approved;
   } catch (e) {
     // If the result is unclear, leave it for Rylee to check rather than guess.
     if (!e.unknown) for (const id of approved) await square(env, `/v2/payments/${id}/cancel`, {}).catch(() => {});
@@ -113,8 +115,9 @@ async function book(env, seats, body, ctx) {
   if (state === "full") throw new Stop(409, "Sorry, there aren't enough seats left in this class.", { full: true });
   const unsure = () => new Stop(502, "We couldn't confirm your payment. Please don't pay again. Email ryleesbake@gmail.com and we'll check it for you.", { stop: true });
   if (state !== "new") throw unsure();
+  let payments;
   try {
-    await takePayment(env, c, b);
+    payments = await takePayment(env, c, b);
   } catch (e) {
     if (e instanceof Stop) { await seats.release(b.id); throw e; }
     if (e instanceof SquareError && !e.unknown) {
@@ -127,6 +130,8 @@ async function book(env, seats, body, ctx) {
     throw unsure();
   }
   await seats.mark(b.id, "paid");
+  // Neither of these can undo a paid booking if it fails.
+  ctx.waitUntil(seats.addStudent(b, payments).catch((e) => console.error("STUDENT NOT SAVED", b.id, String(e))));
   ctx.waitUntil(sendBookingEmail(env, c, b));
   return { ok: true };
 }
@@ -174,7 +179,13 @@ async function route(req, env, ctx) {
 }
 
 export default {
+  // Runs every hour (see wrangler.toml) and sends any student email that is due.
+  async scheduled(event, env, ctx) {
+    await sendDueEmails(env, env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV)), findClass);
+  },
+
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === "/stop") return stopPage(req, env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV)));
     const origin = req.headers.get("Origin");
     const headers = { "Cache-Control": "no-store", Vary: "Origin" };
     if (env.ALLOWED_ORIGINS.split(",").includes(origin)) {

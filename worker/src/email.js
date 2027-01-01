@@ -1,11 +1,12 @@
 // Sends the "You're booked" email through Resend after a payment goes through.
 // Off until a Secret named RESEND_API_KEY is added in Cloudflare. A problem here
 // is only logged: it never affects the payment or the seat.
+import { esc } from "./templates.js";
+
 const SITE = "https://ryleesbake.com";
 const SERIF = "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;";
 const SANS = "font-family:'DM Sans',Helvetica,Arial,sans-serif;";
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function bookingEmail(c, b, address) {
   const t = c.details;

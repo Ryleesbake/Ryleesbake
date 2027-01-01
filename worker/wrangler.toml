@@ -13,6 +13,11 @@ ALLOWED_ORIGINS = "https://ryleesbake.com,https://www.ryleesbake.com"
 # Booking confirmation email. Off until the RESEND_API_KEY Secret is added.
 EMAIL_FROM = "Rylee's Bake <hello@ryleesbake.com>"
 EMAIL_REPLY_TO = "ryleesbake@gmail.com"
+WORKER_URL = "https://ryleesbake-checkout.ryleesbake.workers.dev"
+
+# Checks every hour for student emails that are due (see src/students.js).
+[triggers]
+crons = ["5 * * * *"]
 
 # Keeps the seat count for each class.
 [[durable_objects.bindings]]

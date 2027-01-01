@@ -5,14 +5,14 @@ export class SquareError extends Error {
   constructor(codes, unknown) { super(codes.join(",")); this.codes = codes; this.unknown = unknown; }
 }
 
-export async function square(env, path, body) {
+export async function square(env, path, body, method = "POST") {
   const send = () => fetch((env.SQUARE_API_BASE || HOST[env.SQUARE_ENV]) + path, {
-    method: "POST",
+    method,
     headers: {
       Authorization: "Bearer " + env.SQUARE_ACCESS_TOKEN,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(body),
+    body: method === "GET" ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(20000)
   });
   let res;

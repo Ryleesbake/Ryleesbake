@@ -31,6 +31,15 @@ After each paid booking the server emails the customer the date, address and wha
 
 Remove the secret to turn it off. Dates with `useSquareLink` don't get this email.
 
+## Student emails that send themselves
+
+`src/students.js` sends the review request the day after each class, and the 201 invite on the dates in `INVITES` to people who did a 101 but never a 201. Refunded bookings are skipped (checked in Square). It needs `RESEND_API_KEY` plus two more **Secrets**:
+
+- `MAILING_ADDRESS`: the address for the email footer.
+- `PAST_STUDENTS`: people the site didn't book itself, split by `;`, like `jane@example.com, Jane, 101 201; sam@example.com, Sam, 2027-01-16`. Use `stop` for anyone who doesn't want class emails.
+
+Never put student details in this repository. It is public. Remove `PAST_STUDENTS` to turn these emails off.
+
 ## Good to know
 
 - Refunding in Square doesn't reopen the seat. Lower `alreadySold` by one for that date (it can go below 0).
