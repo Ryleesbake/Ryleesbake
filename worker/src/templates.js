@@ -25,10 +25,9 @@ export const reviewHtml = (v) => page(`<table role="presentation" width="100%" c
 // "Come bake with me again?" invites 101 students to a 201 date.
 export const inviteHtml = (v) => page(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f6f1eb" style="background-color:#f6f1eb"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
-<tr><td align="center" style="padding:4px 0 20px"><a href="https://ryleesbake.com"><img src="https://ryleesbake.com/assets/img/logo-400.png" width="132" height="132" alt="Rylee's Bake" style="display:block;border:0;width:132px;height:132px"></a></td></tr>
 <tr><td bgcolor="#fffdf9" style="background-color:#fffdf9;border:1px solid #e3d6ca;border-radius:18px;overflow:hidden">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td><img src="https://ryleesbake.com/assets/img/email-loaf.jpg" width="598" alt="A golden, deeply scored sourdough loaf" style="display:block;border:0;width:100%;height:auto;border-radius:17px 17px 0 0"></td></tr>
+<tr><td><img src="https://ryleesbake.com/assets/img/email-invite.jpg" width="598" alt="Rylee's Bake: a golden, deeply scored sourdough loaf" style="display:block;border:0;width:100%;height:auto;border-radius:17px 17px 0 0"></td></tr>
 <tr><td style="padding:32px 28px 8px">
 <h1 style="margin:0 0 20px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:42px;line-height:1.08;font-weight:600;color:#2e2420">Come bake <em style="color:#945232;font-weight:500">with me again</em></h1>
 <p style="margin:0 0 16px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.6;color:#2e2420;">Hi ${esc(v.first)},</p>

@@ -127,7 +127,7 @@ export async function sendDueEmails(env, seats, findClass) {
       const v2 = { month: month.slice(0, 3), dayNum: num, day: day(c), time: c.time, price: c.cents / 100, link: link(c), others: extra };
       const all = await people(env, seats, findClass, today);
       const had = all.filter((p) => p.took201).map((p) => p.first);
-      await send(env, seats, "invite", c, all.filter((p) => p.done.has("101") && !p.took201), "Come bake with me again?", (v) => ({ html: inviteHtml({ ...v, ...v2 }), text:
+      await send(env, seats, "invite", c, all.filter((p) => p.done.has("101") && !p.took201), "Come bake with me again? Upcoming Sourdough 201 class!", (v) => ({ html: inviteHtml({ ...v, ...v2 }), text:
         `Hi ${v.first},\n\nThank you again for spending time in my kitchen. If you're ready for more, I'd love to have you back for Sourdough 201 on ${v2.day}, ${v2.time}, $${v2.price}. We'll make pretzel bites, cinnamon rolls and pizza dough.\n\nSave your spot: ${v2.link}\n\nHappy baking,\nRylee` }),
         `\n\nLeft out because they already took or booked a 201: ${had.join(", ") || "nobody yet"}`);
     } catch (e) { console.error("INVITE NOT SENT", id, String(e)); }
