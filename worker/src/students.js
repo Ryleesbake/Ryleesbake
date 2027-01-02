@@ -111,24 +111,6 @@ async function sendInvite(env, seats, kind, c, list, findClass, note) {
     note);
 }
 
-// TEMPORARY: sends one sample of each email to Rylee's own inbox, once.
-export async function sendTest(env, seats, findClass, sendBookingEmail) {
-  const have = Object.fromEntries(["RESEND_API_KEY", "MAILING_ADDRESS", "PAST_STUDENTS", "CLASS_ADDRESS"].map((k) => [k, !!env[k]]));
-  if (!have.RESEND_API_KEY || !have.MAILING_ADDRESS || !have.PAST_STUDENTS) return { have };
-  const c = findClass("2027-02-20");
-  const me = [{ email: env.EMAIL_REPLY_TO, first: "Rylee" }];
-  if ((await seats.sentTo("test-invite", c.id)).length) return { have, done: "already sent" };
-  const out = { have };
-  const list = (day) => people(env, seats, findClass, day);
-  const invited = (await list("2027-01-10")).filter((p) => p.done.has("101") && !p.took201 && !p.stop);
-  const review = (await list("2027-01-17")).filter((p) => p.dates.has("2027-01-16") && !p.stop);
-  Object.assign(out, { past: readPast(env.PAST_STUDENTS).length, invitedJan10: invited.length, reviewJan17: review.length });
-  try { await sendReview(env, seats, "test-review", c, me); out.review = "sent"; } catch (e) { out.review = String(e); }
-  try { await sendInvite(env, seats, "test-invite", c, me, findClass, `\n\nTEST. January 10 will go to: ${invited.map((p) => p.first).join(", ")}\nJanuary 17 reviews: ${review.map((p) => p.first).join(", ")}`); out.invite = "sent"; } catch (e) { out.invite = String(e); }
-  out.booking = (await sendBookingEmail(env, c, { id: crypto.randomUUID(), name: "Rylee Test", email: env.EMAIL_REPLY_TO, seats: 1 })) || "failed";
-  return out;
-}
-
 export async function sendDueEmails(env, seats, findClass) {
   if (!env.RESEND_API_KEY || !env.MAILING_ADDRESS || !env.PAST_STUDENTS) return;
   const now = env.SQUARE_ENV === "sandbox" && env.TEST_NOW ? new Date(env.TEST_NOW) : new Date();

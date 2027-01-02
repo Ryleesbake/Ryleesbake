@@ -8,7 +8,7 @@ import "./window.js";
 import "../../assets/js/classes.js";
 import { square, SquareError } from "./square.js";
 import { sendBookingEmail } from "./email.js";
-import { sendDueEmails, sendTest, stopPage } from "./students.js";
+import { sendDueEmails, stopPage } from "./students.js";
 export { SeatBook } from "./seats.js";
 
 const TZ = "America/New_York";
@@ -156,7 +156,6 @@ async function route(req, env, ctx) {
     if (!paid) throw new Stop(404, "Not found.");
     return { address: env.CLASS_ADDRESS || null };
   }
-  if (key === "POST /test-email") return sendTest(env, seats, findClass, sendBookingEmail);
   if (key === "GET /sold-out") {
     const open = window.RB_CLASSES.map((c) => findClass(c.id)).filter((c) => c && c.open);
     const taken = await seats.takenAll(open.map((c) => c.id));
