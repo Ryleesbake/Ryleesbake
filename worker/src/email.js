@@ -61,7 +61,7 @@ export async function sendBookingEmail(env, c, b) {
         headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "booked-" + b.id },
         body, signal: AbortSignal.timeout(10000)
       }).catch(() => null);
-      if (res && res.ok) return;
+      if (res && res.ok) return "sent";
       if (res && res.status < 500 && res.status !== 429) break;
     }
     console.error("BOOKING EMAIL NOT SENT", b.id, c.id);
