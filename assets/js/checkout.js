@@ -34,6 +34,7 @@
       }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
     } catch (e) { /* the waitlist still works */ }
     closed("This class is sold out. Join the waitlist" + (open.length ? ", or go ahead and sign up for the next class." : "."));
+    $("pay-waitlist").href = "./?waitlist=" + id + "#classes";
     $("pay-waitlist").hidden = false;
     $("pay-dates").classList.add("btn--ghost");
     if (open.length) {

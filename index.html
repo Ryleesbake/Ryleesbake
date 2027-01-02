@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20270101a">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270102a">
 
   <noscript><style>.class-col__more { display: block !important; } .see-more { display: none; }</style></noscript>
 
@@ -388,7 +388,14 @@
     <h3 id="sold-out-title" data-full-title>This class is sold out</h3>
     <p data-full-text></p>
     <div class="confirm__actions">
-      <a class="btn" href="#waitlist" data-join>Join the waitlist</a>
+      <form class="wait-form" data-wait-form novalidate>
+        <div><label for="wait-name">Name</label><input id="wait-name" name="name" autocomplete="name" required maxlength="80"></div>
+        <div><label for="wait-email">Email</label><input id="wait-email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+        <div><label for="wait-seats">Seats</label><select id="wait-seats" name="seats"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <input class="wait-form__trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="wait-form__note" data-wait-note role="status" hidden></p>
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
       <button type="button" class="btn btn--ghost" data-book-next>Sign up for the next class</button>
     </div>
   </dialog>
@@ -404,7 +411,7 @@
       <button type="button" class="btn btn--ghost" data-see-101>See Sourdough 101 dates</button>
     </div>
   </dialog>
-  <script src="assets/js/classes.js?v=20270101a"></script>
-  <script src="assets/js/main.js?v=20270101a"></script>
+  <script src="assets/js/classes.js?v=20270102a"></script>
+  <script src="assets/js/main.js?v=20270102a"></script>
 </body>
 </html>

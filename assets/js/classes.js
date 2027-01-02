@@ -43,6 +43,8 @@ window.RB_CLASS_TYPES = {
     price: 80,
     forWho: "For 101 grads, or anyone already keeping a starter",
     bring: "Your active starter (fed the night before), your mixing bowl and tea towel from your 101 kit, and a bag or box to carry things home.",
+    // Reminder email only. {day} becomes the evening before class.
+    nightBefore: "Feed your starter {day}, so it's bubbly by class time.",
     // Booked page only: full "What to bring" list and what's provided.
     bringList: [
       "Your active starter. Feed it the night before so it's bubbly by class time. You'll use it to mix your pizza dough.",

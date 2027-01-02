@@ -202,24 +202,52 @@
         var btn = ev.target.closest("[data-soldout]");
         if (!btn) return;
         ev.preventDefault();
-        var c = upcoming.filter(function (x) { return x.id === btn.getAttribute("data-soldout"); })[0];
+        openFull(btn.getAttribute("data-soldout"));
+      });
+      var form = full.querySelector("[data-wait-form]"), note = full.querySelector("[data-wait-note]"), send = form.querySelector("button"), waitFor = null;
+      var say = function (text) { note.textContent = text; note.hidden = !text; };
+      var openFull = function (id) {
+        var c = upcoming.filter(function (x) { return x.id === id; })[0];
+        if (!c) return;
         var n = upcoming.filter(function (x) { return x.type === c.type && !x.soldOut && x.id > c.id; })[0];
         full.querySelector("[data-full-title]").textContent = shortDate(c) + " is sold out";
         full.querySelector("[data-full-text]").textContent = n
-          ? "Join the waitlist and I'll let you know if a spot opens, or go ahead and sign up for the next " + c.name + "."
-          : "Join the waitlist and I'll let you know if a spot opens or a new date is added.";
+          ? "Join the waitlist and I'll email you if a spot opens, or go ahead and sign up for the next " + c.name + "."
+          : "Join the waitlist and I'll email you if a spot opens.";
         nextId = n ? n.id : null;
         nextBtn.hidden = !n;
         if (n) nextBtn.textContent = "Sign up for " + longDate(n);
+        waitFor = c;
+        form.hidden = false; send.disabled = false; say("");
+        form.querySelectorAll("div, button").forEach(function (x) { x.hidden = false; });
         full.showModal();
+      };
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!form.elements.name.value.trim()) { say("Please enter your name."); form.elements.name.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.elements.email.value.trim())) { say("Please check your email address."); form.elements.email.focus(); return; }
+        send.disabled = true; say("Adding you to the list…");
+        fetch(pay.api + "/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+          classId: waitFor.id, name: form.elements.name.value, email: form.elements.email.value, seats: Number(form.elements.seats.value), website: form.elements.website.value
+        }) }).then(function (r) { return r.json(); }).then(function (r) {
+          if (r.open) { location.href = bookUrl(waitFor); return; }
+          send.disabled = false;
+          if (!r.ok) { say(r.error || "Something went wrong. Please try again."); return; }
+          form.querySelectorAll("div, button").forEach(function (x) { x.hidden = true; });
+          full.querySelector("[data-full-title]").textContent = "You're on the waitlist!";
+          full.querySelector("[data-full-text]").textContent = "";
+          say("If a spot opens on " + shortDate(waitFor) + ", I'll email everyone on the list at the same time. The first to book gets it.");
+        }).catch(function () { send.disabled = false; say("That didn't go through. Please try again, or email " + info.email + "."); });
       });
+      // The checkout page sends people here when a class is full.
+      var asked = new URLSearchParams(location.search).get("waitlist");
+      if (asked) openFull(asked);
       // Uses that date's own button, so 201 still gets its quick check.
       nextBtn.addEventListener("click", function () {
         full.close();
         var b = list.querySelector('[data-class="' + nextId + '"]');
         if (b) b.click();
       });
-      full.querySelector("[data-join]").addEventListener("click", function () { full.close(); });
       full.querySelector("[data-close]").addEventListener("click", function () { full.close(); });
       full.addEventListener("click", function (ev) { if (ev.target === full) full.close(); });
     }

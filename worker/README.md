@@ -40,7 +40,16 @@ Remove the secret to turn it off. Dates with `useSquareLink` don't get this emai
 
 Never put student details in this repository. It is public. Remove `PAST_STUDENTS` to turn these emails off.
 
+## Waitlist and class reminders
+
+`src/class-emails.js` runs every hour and needs only `RESEND_API_KEY`:
+
+- **Reminder:** two days before class, to everyone booked (and anyone in `PAST_STUDENTS` with that date). Skips refunds and people who booked in the last day.
+- **Waitlist:** the sold-out pop-up saves names here. When a seat opens, everyone waiting is emailed at once and the first to book gets it. They hear about each opening once.
+- **A seat opens when** a booking is refunded in Square (found within about an hour), or `alreadySold` goes down by one. Use `alreadySold` when someone cancels without a refund.
+- Dates with `useSquareLink` or `soldOut: true` can collect a waitlist, but the site can't tell when a seat opens, so email those people by hand.
+
 ## Good to know
 
-- Refunding in Square doesn't reopen the seat. Lower `alreadySold` by one for that date (it can go below 0).
+- Refunding in Square reopens the seat by itself within about an hour. Don't lower `alreadySold` too, or the seat is counted twice. (Bookings made before Jan 1, 2027 aren't checked: for those, lower `alreadySold` by one.)
 - If a payment result is unclear, the seat is kept and the log says `CHECK THIS BOOKING IN SQUARE`.

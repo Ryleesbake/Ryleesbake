@@ -3,12 +3,14 @@
    GET  /sold-out              dates with no seats left
    GET  /address?class=&booking=  street address, for paid bookings only
    POST /gift-card             balance of a gift card
+   POST /waitlist              join the waitlist for a full date
    POST /book                  take payment and save the seat              */
 import "./window.js";
 import "../../assets/js/classes.js";
 import { square, SquareError } from "./square.js";
 import { sendBookingEmail } from "./email.js";
 import { sendDueEmails, stopPage } from "./students.js";
+import { runClassEmails, tellRylee, leavePage } from "./class-emails.js";
 export { SeatBook } from "./seats.js";
 
 const TZ = "America/New_York";
@@ -30,7 +32,7 @@ function findClass(id) {
     id: c.id, type: c.type, name: t.name, title: t.title,
     cents: Math.round((c.price ?? t.price) * 100),
     open: !c.soldOut && !c.useSquareLink && start > new Date(),
-    seats: c.capacity - (c.alreadySold || 0),
+    seats: c.capacity - (c.alreadySold || 0), starts: start.getTime(),
     time: `${clock(c.start)} to ${clock(c.end)}`, details: { ...t, ...c },
     date: start.toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric", year: "numeric" })
   };
@@ -130,6 +132,8 @@ async function book(env, seats, body, ctx) {
     throw unsure();
   }
   await seats.mark(b.id, "paid");
+  // If that filled the class, the next opening is a new one for the waitlist.
+  ctx.waitUntil(seats.opening(c.id, c.seats).then(() => {}).catch((e) => console.error(String(e))));
   // Neither of these can undo a paid booking if it fails.
   ctx.waitUntil(seats.addStudent(b, payments).catch((e) => console.error("STUDENT NOT SAVED", b.id, String(e))));
   ctx.waitUntil(sendBookingEmail(env, c, b));
@@ -173,6 +177,20 @@ async function route(req, env, ctx) {
       if (!card || card.state !== "ACTIVE" || !card.balance_money?.amount) throw new Stop(400, "That gift card has no balance left.");
       return { balanceCents: card.balance_money.amount };
     }
+    if (url.pathname === "/waitlist") {
+      if (body.website) return { ok: true }; // hidden field that only bots fill in
+      const text = (v, max) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, max);
+      const w = { name: text(body.name, 80), email: text(body.email, 120).toLowerCase(), seats: Number(body.seats) };
+      const c = findClass(text(body.classId, 10));
+      if (!c || c.starts < Date.now()) throw new Stop(404, "We couldn't find that class.");
+      if (!w.name) throw new Stop(400, "Please enter your name.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(w.email)) throw new Stop(400, "Please check your email address.");
+      if (!Number.isInteger(w.seats) || w.seats < 1 || w.seats > 8) throw new Stop(400, "Please choose how many seats you'd like.");
+      if (c.open && c.seats - await seats.taken(c.id) >= w.seats) throw new Stop(409, "Good news: a spot is open right now.", { open: true });
+      await seats.joinWaitlist(c.id, w);
+      ctx.waitUntil(tellRylee(env, c, w));
+      return { ok: true };
+    }
     if (url.pathname === "/book") return book(env, seats, body, ctx);
   }
   throw new Stop(404, "Not found.");
@@ -181,11 +199,15 @@ async function route(req, env, ctx) {
 export default {
   // Runs every hour (see wrangler.toml) and sends any student email that is due.
   async scheduled(event, env, ctx) {
-    await sendDueEmails(env, env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV)), findClass);
+    const seats = env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV));
+    // One having a problem never stops the other.
+    await runClassEmails(env, seats, findClass).catch((e) => console.error("CLASS EMAILS", String(e)));
+    await sendDueEmails(env, seats, findClass);
   },
 
   async fetch(req, env, ctx) {
     if (new URL(req.url).pathname === "/stop") return stopPage(req, env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV)));
+    if (new URL(req.url).pathname === "/waitlist/leave") return leavePage(req, env.SEATS.get(env.SEATS.idFromName(env.SQUARE_ENV)));
     const origin = req.headers.get("Origin");
     const headers = { "Cache-Control": "no-store", Vary: "Origin" };
     if (env.ALLOWED_ORIGINS.split(",").includes(origin)) {

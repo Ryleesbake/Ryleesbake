@@ -6,14 +6,14 @@
 import { square } from "./square.js";
 import { esc, reviewHtml, inviteHtml } from "./templates.js";
 
-const TZ = "America/New_York";
+export const TZ = "America/New_York";
 const SITE = "https://ryleesbake.com";
 const FIRST_REVIEW = "2027-01-16"; // earlier students were emailed by hand from Gmail
 
 // 201 class date: day its invite goes out.
 const INVITES = { "2027-02-20": "2027-01-10", "2027-04-24": "2027-03-18", "2027-06-26": "2027-05-20" };
 
-const addDays = (id, n) => new Date(Date.parse(id + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+export const addDays = (id, n) => new Date(Date.parse(id + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 
 /* PAST_STUDENTS holds people the website didn't book itself. Entries are split by ";":
      email, First name, what they took
@@ -34,7 +34,7 @@ async function isRefunded(env, s) {
 }
 
 // Everyone we know, with the classes they have finished or booked.
-async function people(env, seats, findClass, today) {
+export async function people(env, seats, findClass, today) {
   const all = new Map();
   const get = (email, first) => {
     if (!all.has(email)) all.set(email, { email, first, done: new Set(), dates: new Set(), took201: false, stop: false });
@@ -154,6 +154,10 @@ export async function stopPage(req, seats) {
   const body = !ok ? "<h1>That link isn't complete</h1><p>Please reply to the email and we'll take you off the list.</p>"
     : done ? "<h1>You're off the list</h1><p>You won't get class invitations or review requests from us. If you book a class, you'll still get its details.</p>"
     : "<h1>Stop class emails?</h1><p>You won't get class invitations or review requests from Rylee's Bake.</p><form method=post><button>Stop class emails</button></form>";
+  return shell(body);
+}
+
+export function shell(body) {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Rylee's Bake</title><style>body{margin:0;padding:15vh 24px;background:#f6f1eb;color:#2e2420;font:17px/1.6 Helvetica,Arial,sans-serif;text-align:center}h1{font:600 36px/1.1 Georgia,serif}button{border:0;border-radius:99px;padding:15px 28px;background:#945232;color:#fff;font:bold 17px Helvetica,Arial,sans-serif}</style>${body}</html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
